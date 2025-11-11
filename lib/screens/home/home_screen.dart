@@ -1,16 +1,71 @@
 import 'package:flutter/material.dart';
-import 'drawer/drawer.dart';
-import 'notification/notification_screen.dart' hide AlumniDrawer;
+import '../profile/profile_screen.dart';
+import 'drawer/drawer.dart'; // Assuming you have this file
+import 'notification/notification_screen.dart' hide AlumniDrawer; // Assuming you have this file
 
-class HomeScreen extends StatelessWidget {
+// --- Placeholder screens for navigation ---
+// You should replace these with your actual screen widgets
+class PeopleScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Scaffold(body: Center(child: Text('People Page')));
+}
+
+class SearchScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Scaffold(body: Center(child: Text('Search Page')));
+}
+
+class EventsScreen extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Scaffold(body: Center(child: Text('Events Page')));
+}
+// ------------------------------------------
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+  State<HomeScreen> createState() => _HomeScreenState();
+}
 
+class _HomeScreenState extends State<HomeScreen> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final ScrollController _homeScrollController = ScrollController();
+  int _selectedIndex = 0; // State variable to track the selected tab
+
+  // List of pages to be displayed by the IndexedStack
+  late final List<Widget> _pages;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize the pages list
+    _pages = [
+      _buildHomePage(),
+      PeopleScreen(),
+      SearchScreen(),
+      EventsScreen(),
+      ProfileScreen(),
+    ];
+  }
+
+  @override
+  void dispose() {
+    _homeScrollController.dispose(); // Dispose the controller
+    super.dispose();
+  }
+
+  // Function to handle tab selection
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      key: scaffoldKey, // Assign the key to the Scaffold
+      key: _scaffoldKey,
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
@@ -19,7 +74,7 @@ class HomeScreen extends StatelessWidget {
         leading: IconButton(
           icon: Icon(Icons.menu, color: Colors.black, size: 30),
           onPressed: () {
-            scaffoldKey.currentState?.openDrawer(); // Use the key to open the drawer
+            _scaffoldKey.currentState?.openDrawer();
           },
         ),
         actions: [
@@ -29,181 +84,152 @@ class HomeScreen extends StatelessWidget {
               Navigator.push(context, MaterialPageRoute(builder: (context) => NotificationScreen()));
             },
           ),
-          SizedBox(width: 10), // Add some spacing
+          SizedBox(width: 10),
         ],
       ),
       drawer: AlumniDrawer(),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      // Use IndexedStack to keep the state of each page alive
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: _pages,
+      ),
+      // Use the standard Scaffold.bottomNavigationBar property
+      bottomNavigationBar: _buildBottomNavigationBar(),
+      // Use the standard Scaffold.floatingActionButton property
+      // Conditionally show the FAB only on the Home page (index 0)
+      floatingActionButton: _selectedIndex == 0 ? _buildScrollToTopButton() : null,
+    );
+  }
+
+  // Helper method for the Home Page content
+  Widget _buildHomePage() {
+    return SingleChildScrollView(
+      controller: _homeScrollController, // Attach the scroll controller
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            SizedBox(height: 10),
+            // User Profile Section
+            Row(
+              children: <Widget>[
+                CircleAvatar(
+                  radius: 30,
+                  backgroundImage: NetworkImage('https://randomuser.me/api/portraits/men/32.jpg'),
+                  backgroundColor: Colors.grey[200],
+                ),
+                SizedBox(width: 15),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      'Hello Raman',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.black),
+                    ),
+                    Text(
+                      'Stay connected with your alma mater!',
+                      style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            SizedBox(height: 30),
+
+            // Alumni Spotlights Section
+            Text(
+              'Alumni Spotlights',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF901F20)),
+            ),
+            SizedBox(height: 15),
+            Container(
+              height: 150,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
                 children: <Widget>[
-                  SizedBox(height: 10),
-                  // User Profile Section
-                  Row(
-                    children: <Widget>[
-                      CircleAvatar(
-                        radius: 30,
-                        backgroundImage: NetworkImage(
-                            'https://randomuser.me/api/portraits/men/32.jpg'), // Replace with actual image
-                        backgroundColor: Colors.grey[200],
-                      ),
-                      SizedBox(width: 15),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            'Hello Raman',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                          Text(
-                            'Stay connected with your alma mater!',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 30),
-
-                  // Alumni Spotlights Section
-                  Text(
-                    'Alumni Spotlights',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF901F20), // Dark Red
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Container(
-                    height: 150, // Height for the horizontal scroll view
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: <Widget>[
-                        _buildAlumniSpotlightItem(
-                            'Dr. Kate', 'Batch 2005 CSE', 'https://randomuser.me/api/portraits/women/65.jpg'),
-                        _buildAlumniSpotlightItem(
-                            'Dr. Raj', 'Batch 2012 CSE', 'https://randomuser.me/api/portraits/men/45.jpg'),
-                        _buildAlumniSpotlightItem(
-                            'Mrs. G', 'Batch 2004 CSE', 'https://randomuser.me/api/portraits/women/15.jpg'),
-                        _buildAlumniSpotlightItem(
-                            'Mr. Rick', 'Batch 2004 CSE', 'https://randomuser.me/api/portraits/men/25.jpg'),
-                        _buildAlumniSpotlightItem(
-                            'Dr. Sheldon', 'Batch 2005 CSE', 'https://randomuser.me/api/portraits/men/80.jpg'),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 30),
-
-                  // Connect with your Batchmates Section
-                  Text(
-                    'Connect with your Batchmates',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF901F20), // Dark Red
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Container(
-                    height: 190, // Height for the horizontal scroll view
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: <Widget>[
-                        _buildBatchmateItem(
-                            'Samara Patel', 'B.Tech(CSE)\n2002', 'https://randomuser.me/api/portraits/women/70.jpg'),
-                        _buildBatchmateItem(
-                            'Karan Gill', 'B.Tech(ME)\n2002', 'https://randomuser.me/api/portraits/men/50.jpg'),
-                        _buildBatchmateItem(
-                            'Ria Kapoor', 'B.Tech(CSE)\n2002', 'https://randomuser.me/api/portraits/women/80.jpg'),
-                        _buildBatchmateItem(
-                            'Karan Gill', 'B.Tech(ME)\n2002', 'https://randomuser.me/api/portraits/men/50.jpg'),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 30),
-
-                  // News and Updates Section
-                  Text(
-                    'News and Updates',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF901F20), // Dark Red
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  Container(
-                    height: 250, // Height for news cards
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: <Widget>[
-                        _buildNewsCard(
-                          'https://picsum.photos/id/237/200/100', // Example image
-                          'College Conducted Successful Workshop on "Artificial Intelligence and Machine Learning"',
-                        ),
-                        _buildNewsCard(
-                          'https://picsum.photos/id/1084/200/100', // Example image
-                          'Jasmeen Kaur Final Year CSE Student wins Horse Riding Tournament held in Delhi',
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 30),
-
-                  // Upcoming Events Section
-                  Text(
-                    'Upcoming Events',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF901F20), // Dark Red
-                    ),
-                  ),
-                  SizedBox(height: 15),
-                  _buildEventCard(
-                      'Annual Convocation Ceremony to held on 12 August in presence of SDO'),
-                  SizedBox(height: 80), // Space for the bottom navigation bar
+                  _buildAlumniSpotlightItem('Dr. Kate', 'Batch 2005 CSE', 'https://randomuser.me/api/portraits/women/65.jpg'),
+                  _buildAlumniSpotlightItem('Dr. Raj', 'Batch 2012 CSE', 'https://randomuser.me/api/portraits/men/45.jpg'),
+                  _buildAlumniSpotlightItem('Mrs. G', 'Batch 2004 CSE', 'https://randomuser.me/api/portraits/women/15.jpg'),
+                  _buildAlumniSpotlightItem('Mr. Rick', 'Batch 2004 CSE', 'https://randomuser.me/api/portraits/men/25.jpg'),
+                  _buildAlumniSpotlightItem('Dr. Sheldon', 'Batch 2005 CSE', 'https://randomuser.me/api/portraits/men/80.jpg'),
                 ],
               ),
             ),
-          ),
-          // Bottom Navigation Bar
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: _buildBottomNavigationBar(),
-          ),
-          // Scroll to Top Button
-          Positioned(
-            bottom: 80, // Adjust position to be above the nav bar
-            right: 20,
-            child: FloatingActionButton(
-              onPressed: () {
-                // Implement scroll to top functionality
-              },
-              backgroundColor: Colors.grey[300],
-              child: Icon(Icons.keyboard_arrow_up, color: Colors.black),
+            SizedBox(height: 30),
+
+            // Connect with your Batchmates Section
+            Text(
+              'Connect with your Batchmates',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF901F20)),
             ),
-          ),
-        ],
+            SizedBox(height: 15),
+            Container(
+              height: 190,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: <Widget>[
+                  _buildBatchmateItem('Samara Patel', 'B.Tech(CSE)\n2002', 'https://randomuser.me/api/portraits/women/70.jpg'),
+                  _buildBatchmateItem('Karan Gill', 'B.Tech(ME)\n2002', 'https://randomuser.me/api/portraits/men/50.jpg'),
+                  _buildBatchmateItem('Ria Kapoor', 'B.Tech(CSE)\n2002', 'https://randomuser.me/api/portraits/women/80.jpg'),
+                  _buildBatchmateItem('Karan Gill', 'B.Tech(ME)\n2002', 'https://randomuser.me/api/portraits/men/50.jpg'),
+                ],
+              ),
+            ),
+            SizedBox(height: 30),
+
+            // News and Updates Section
+            Text(
+              'News and Updates',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF901F20)),
+            ),
+            SizedBox(height: 15),
+            Container(
+              height: 250,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: <Widget>[
+                  _buildNewsCard('https://picsum.photos/id/237/200/100', 'College Conducted Successful Workshop on "Artificial Intelligence and Machine Learning"'),
+                  _buildNewsCard('https://picsum.photos/id/1084/200/100', 'Jasmeen Kaur Final Year CSE Student wins Horse Riding Tournament held in Delhi'),
+                ],
+              ),
+            ),
+            SizedBox(height: 30),
+
+            // Upcoming Events Section
+            Text(
+              'Upcoming Events',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF901F20)),
+            ),
+            SizedBox(height: 15),
+            _buildEventCard('Annual Convocation Ceremony to held on 12 August in presence of SDO'),
+            SizedBox(height: 80), // Space for the bottom navigation bar
+          ],
+        ),
       ),
     );
   }
 
+  // Helper widget for the Scroll-to-Top FAB
+  Widget _buildScrollToTopButton() {
+    return FloatingActionButton(
+      onPressed: () {
+        // Implement scroll to top functionality
+        _homeScrollController.animateTo(
+          0, // Scroll to the top
+          duration: Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+        );
+      },
+      backgroundColor: Colors.grey[300],
+      child: Icon(Icons.keyboard_arrow_up, color: Colors.black),
+    );
+  }
+
+  // --- All your other _build helper methods remain identical ---
+
   Widget _buildAlumniSpotlightItem(String name, String batch, String imageUrl) {
+    // ... (Your existing code, no changes)
     return Container(
       width: 100,
       margin: EdgeInsets.only(right: 15),
@@ -235,6 +261,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildBatchmateItem(String name, String details, String imageUrl) {
+    // ... (Your existing code, no changes)
     return Container(
       width: 140,
       margin: EdgeInsets.only(right: 15),
@@ -300,6 +327,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildNewsCard(String imageUrl, String title) {
+    // ... (Your existing code, no changes)
     return Container(
       width: 280,
       margin: EdgeInsets.only(right: 15),
@@ -345,6 +373,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildEventCard(String eventText) {
+    // ... (Your existing code, no changes)
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(15),
@@ -363,13 +392,14 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  // --- Updated Bottom Navigation Bar Method ---
   Widget _buildBottomNavigationBar() {
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.3),
+            color: Colors.grey.withValues(alpha: 0.3),
             spreadRadius: 2,
             blurRadius: 5,
             offset: Offset(0, -3), // changes position of shadow
@@ -383,6 +413,10 @@ class HomeScreen extends StatelessWidget {
         showSelectedLabels: false,
         showUnselectedLabels: false,
         type: BottomNavigationBarType.fixed,
+        // --- Add these two lines ---
+        currentIndex: _selectedIndex, // Highlights the current tab
+        onTap: _onItemTapped,      // Calls the function when a tab is tapped
+        // ---------------------------
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(
             icon: Icon(Icons.home),

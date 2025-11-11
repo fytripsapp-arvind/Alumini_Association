@@ -1,3 +1,4 @@
+import 'package:alumini_association/screens/home/drawer/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 
 class AlumniDrawer extends StatelessWidget {
@@ -90,7 +91,7 @@ class AlumniDrawer extends StatelessWidget {
               text: 'Settings',
               onTap: () {
                 Navigator.pop(context);
-                // Handle navigation or action for Settings
+                Navigator.push(context, MaterialPageRoute(builder: (context) => SettingsScreen()));
               },
             ),
             SizedBox(height: 50), // Spacing before sign out button
